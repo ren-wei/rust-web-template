@@ -1,0 +1,13 @@
+/target
+.idea
+.env
+.DS_Store
+node_modules
+dist
+.pnpm-store
+.mimocode
+openapi.json
+/rust-web-template-release*.tgz
+
+# Local secrets (SSH keys, per-machine overrides) — never commit
+/.secrets/

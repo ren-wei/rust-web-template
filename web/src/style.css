@@ -1,0 +1,261 @@
+@layer theme, base, components, utilities;
+@import "vant/lib/index.css" layer(components);
+@import "tailwindcss";
+
+@theme {
+    --color-primary: #5B7FFF;
+    --color-primary-hover: #7B95FF;
+    --color-primary-pressed: #4A6AE0;
+    --color-primary-light: #EEF1FF;
+    --color-primary-bg: #F5F7FF;
+}
+
+:root {
+    /* 需要保持物理尺寸的固定值（如 iOS 输入框下限） */
+    --tpl-fixed-input-font-size: 16px;
+
+    /* Primary Color - #2563EB */
+    --primary: #2563EB;
+    --primary-light: #3B82F6;
+    --primary-dark: #1D4ED8;
+
+    /* Vant Theme Color Override（主色即填充色：加载器 / 选中态这类 Vant 默认蓝也跟按钮一致） */
+    --van-primary-color: var(--tpl-blue-fill);
+    --van-button-primary-color: #fff;
+
+    /* ---------------- 设计稿 token ----------------
+       设计稿的 token 在这里落成 CSS 变量，
+       各页面的组合类见 `src/utils/ui.ts`（卡片 / 按钮 / 胶囊 / 空态）。 */
+    --tpl-blue: #2563EB;
+    /* 蓝色只做「面」：按钮、选中胶囊、图标底座、加载器与投影统一用浅蓝 `--tpl-blue-fill`，
+       文字一律用 `--tpl-ink`，全站不再出现蓝字（浅蓝填充与深蓝文字同屏会显得不协调）。
+       `--tpl-blue` 是设计稿里的深蓝主色，仅作 token 备查。 */
+    --tpl-blue-fill: #3B82F6;
+    --tpl-blue-50: #EFF6FF;
+    --tpl-indigo: #4F46E5;
+    --tpl-green: #16A34A;
+    --tpl-green-50: #ECFDF5;
+    --tpl-amber: #B45309;
+    --tpl-amber-50: #FFF8EB;
+    --tpl-red: #EF4444;
+    --tpl-red-50: #FEF2F2;
+    --tpl-ink: #111827;
+    --tpl-ink-2: #667085;
+    --tpl-ink-3: #98A2B3;
+    --tpl-line: #EEF2F7;
+    --tpl-line-2: #E5E7EB;
+    --tpl-fill: #F3F4F6;
+    --tpl-bg: #F5F5F7;
+    --tpl-shadow: 0 8px 30px rgba(15, 23, 42, 0.04);
+    --tpl-shadow-float: 0 10px 30px rgba(15, 23, 42, 0.12);
+
+    /* ---------------- Vant 组件对齐设计稿 ----------------
+       只改主题变量，不动组件结构：标题 17px/深色、按钮 12px 圆角去掉默认渐变、
+       弹窗与标签圆角跟卡片一致。 */
+    --van-nav-bar-height: 52px;
+    --van-nav-bar-background: #fff;
+    /* 返回箭头全站统一 20px，与自定义标题栏页（选择目录、创建链接等）保持一致 */
+    --van-nav-bar-arrow-size: 20px;
+    --van-nav-bar-title-font-size: 16px;
+    --van-nav-bar-title-text-color: var(--tpl-ink);
+    --van-nav-bar-icon-color: var(--tpl-ink);
+    --van-nav-bar-text-color: var(--tpl-ink);
+    --van-tabs-bottom-bar-color: var(--tpl-blue-fill);
+    --van-tabs-nav-background: transparent;
+    --van-button-border-radius: 12px;
+    --van-button-primary-background: var(--tpl-blue-fill);
+    --van-button-primary-border-color: var(--tpl-blue-fill);
+    --van-checkbox-checked-icon-color: var(--tpl-blue-fill);
+    --van-button-default-color: var(--tpl-ink);
+    --van-button-default-border-color: #D3DAE6;
+    --van-tag-radius: 999px;
+    --van-dialog-border-radius: 20px;
+    --van-popup-round-radius: 20px;
+    --van-cell-vertical-padding: 12px;
+    --van-cell-text-color: var(--tpl-ink);
+    --van-cell-value-color: var(--tpl-ink-2);
+    --van-field-label-color: var(--tpl-ink-2);
+
+    --text: #6b6375;
+    --text-h: #08060d;
+    --bg: #fff;
+    --border: #e5e4e7;
+    --code-bg: #f4f3ec;
+    --accent: #2563EB;
+    --accent-bg: rgba(37, 99, 235, 0.1);
+    --accent-border: rgba(37, 99, 235, 0.5);
+    --social-bg: rgba(244, 243, 236, 0.5);
+    --shadow:
+        rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+
+    --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+    --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
+    --mono: ui-monospace, Consolas, monospace;
+
+    font: 16px/145% var(--sans);
+    letter-spacing: 0.18px;
+    color-scheme: light dark;
+    color: var(--text);
+    background: var(--tpl-bg);
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --text: #9ca3af;
+        --text-h: #f3f4f6;
+        --bg: #16171d;
+        --border: #2e303a;
+        --code-bg: #1f2028;
+        --accent: #3B82F6;
+        --accent-bg: rgba(59, 130, 246, 0.15);
+        --accent-border: rgba(59, 130, 246, 0.5);
+        --social-bg: rgba(47, 48, 58, 0.5);
+        --shadow:
+            rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
+    }
+}
+
+#app {
+    width: 100%;
+    min-height: 100dvh;
+    max-width: 100%;
+    margin: 0 auto;
+    text-align: left;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+}
+
+/* 输入框默认跟随 Vant 的 14px。iOS Safari 在字号小于 16px 时会放大整个页面，
+   因此只在真正命中 iOS 的移动端把输入框抬到 16px。 */
+@media (max-width: 1023.98px) {
+    input,
+    textarea,
+    select,
+    .van-field__control {
+        font-size: 14px;
+    }
+}
+
+@supports (-webkit-touch-callout: none) {
+    @media (max-width: 1023.98px) {
+        input,
+        textarea,
+        select,
+        .van-field__control {
+            font-size: var(--tpl-fixed-input-font-size);
+        }
+    }
+}
+
+/* 去掉双击缩放（仍保留双指捏合缩放，不影响无障碍）与移动端点击高亮 */
+html,
+body {
+    background: var(--tpl-bg);
+    touch-action: manipulation;
+}
+
+body {
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+/* 按下反馈：Vant 组件自带动效，这里补齐自定义的按钮 / 链接 / 卡片（卡片额外加 .tap 类） */
+button:active:not(.van-button),
+a:active,
+[role="button"]:active,
+.tap:active {
+    opacity: 0.65;
+}
+
+button,
+a,
+[role="button"],
+.tap {
+    -webkit-tap-highlight-color: transparent;
+}
+
+@media (min-width: 1024px) {
+    #app {
+        max-width: none;
+        border-inline: 0;
+    }
+
+    button:not(:disabled),
+    a,
+    [role="button"],
+    .tap {
+        cursor: pointer;
+    }
+
+    /* 桌面端由全局顶栏承载页面标题与返回，移动端子页自己的 nav-bar 不再重复出现 */
+    .van-nav-bar {
+        display: none !important;
+    }
+}
+
+/* 表单输入：把 Vant 默认的下划线输入框收成「白底 + 1px 描边 + 12px 圆角」，
+   与设计稿的卡片 / 按钮同一套圆角；用法是给 van-field 加 field-box 类。
+   固定 40px 高度，上下不留内边距，文字由 flex 垂直居中。 */
+.van-cell.field-box {
+    align-items: center;
+    height: 40px;
+    padding: 0 14px;
+    border: 1px solid var(--tpl-line-2);
+    border-radius: 12px;
+    background: #fff;
+}
+
+.van-cell.field-box::after {
+    display: none;
+}
+
+/* 整屏氛围底：柔光光斑，全部页面（tab 页与详情 / 创建 / 登录等子页面）共用，
+   只做装饰，绝对定位铺满外壳、不参与交互，页面内容正常盖在上面。 */
+.tpl-ambient {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+        radial-gradient(72% 26% at 8% 0%, rgba(59, 130, 246, 0.22), transparent 72%),
+        radial-gradient(64% 22% at 96% 5%, rgba(22, 163, 74, 0.16), transparent 74%),
+        radial-gradient(88% 20% at 50% 28%, rgba(56, 189, 248, 0.16), transparent 76%),
+        radial-gradient(62% 20% at 82% 42%, rgba(59, 130, 246, 0.14), transparent 74%),
+        radial-gradient(70% 22% at 2% 60%, rgba(79, 70, 229, 0.15), transparent 74%),
+        radial-gradient(74% 24% at 98% 76%, rgba(56, 189, 248, 0.16), transparent 74%),
+        radial-gradient(66% 20% at 18% 86%, rgba(14, 165, 233, 0.14), transparent 74%),
+        radial-gradient(92% 26% at 40% 104%, rgba(59, 130, 246, 0.18), transparent 76%);
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    filter: blur(24px) saturate(1.06);
+}
+
+/* 横滑 / 滚动区域隐藏滚动条：桌面端浏览器会在胶囊筛选、面包屑这类横滑行里
+   画出滚动条，破坏「手机壳」的观感，与设计稿一致地把它藏起来（仍可滑动）。 */
+.tpl-hide-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.tpl-hide-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+/* iOS PWA 状态栏纯色条：iOS 26+ 对已安装 PWA 顶部做系统级渐进模糊（无官方开关），
+   视口最顶部存在一个纯色 fixed 元素时，系统会将状态栏区域渲染为该纯色。
+   尺寸满足社区实测阈值（宽 ≥80%、高 ≥6px、距顶 ≤4px），颜色由 App.vue 按布局注入。 */
+.tpl-status-bar-solid {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 8px;
+    z-index: 100;
+    pointer-events: none;
+}

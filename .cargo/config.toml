@@ -1,0 +1,115 @@
+# ======================================
+# Core Build Configuration
+# ======================================
+[build]
+pipelining = true
+incremental = false
+
+[rust]
+debuginfo = 0
+parallel-compiler = true
+deny-warnings = true
+
+# ======================================
+# Development Profile
+# ======================================
+[profile.dev]
+opt-level = 0
+debug = true
+debug-assertions = true
+overflow-checks = true
+lto = false
+panic = "unwind"
+incremental = true
+codegen-units = 256
+rpath = false
+
+# ======================================
+# Release Profile
+# ======================================
+[profile.release]
+opt-level = 3
+debug = false
+debug-assertions = false
+overflow-checks = false
+lto = "fat"
+panic = "abort"
+incremental = false
+codegen-units = 1
+rpath = false
+strip = true
+split-debuginfo = "off"
+
+# ======================================
+# Universal Optimizations
+#
+# 这里不要加 target-cpu=native：发布包在本机（可能是 AMD）编好后要跑在任意服务器
+# （可能是 Intel）上，native 会把构建机的厂商专有指令烙进二进制——例如 Zen 2 的
+# SSE4a（extrq/insertq）在 Intel 上是 #UD，进程启动即 SIGILL。
+# 本机压测要 native 时用环境变量临时覆盖（RUSTFLAGS 会整体覆盖这里的 rustflags）：
+#   RUSTFLAGS="-C target-cpu=native" make build
+# 这里不放 -C link-arg=-s：Apple 新版 ld 已废弃 -s（Rust 1.98 起每次链接冒一条
+# linker_messages 警告），而且只剥本地符号、省不了多少体积。Linux 侧见下面单独一节。
+# ======================================
+[target.'cfg(all())']
+rustflags = [
+    "-C", "force-frame-pointers=no",
+    "-C", "prefer-dynamic=no",
+    "-D", "warnings"
+]
+
+# ======================================
+# Strip（只给 GNU ld）
+#
+# -s 在 GNU ld（x86_64-unknown-linux-gnu 与发布包的 *-linux-musl）上是
+# 「剥掉整个符号表」，一个 debug 测试二进制的符号表就有上百 MB，Linux 开发机的
+# 磁盘靠它省下来 —— [profile.release] 的 strip 只覆盖 release，dev/test 链接没有兜底，
+# 去掉之后链接阶段可能把盘写满（ld 收到 SIGBUS）。macOS 的新版 ld 已废弃这个选项。
+# ======================================
+[target.'cfg(target_os = "linux")']
+rustflags = ["-C", "link-arg=-s"]
+
+# ======================================
+# Release Mode Optimizations
+# ======================================
+[target.'cfg(not(debug_assertions))']
+rustflags = [
+    "-C", "opt-level=3",
+    "-C", "embed-bitcode=yes",
+    "-C", "target-feature=+crt-static"
+]
+
+# ======================================
+# Architecture Optimizations (Release Only)
+# ======================================
+# x86_64 固定用保守基线 x86-64-v2（SSE4.2/POPCNT，2009 年后的机器都有），
+# 不再逐条开启 avx2/bmi2/lzcnt 等特性：v3 对部分 EC2 机型不安全，且硬编码列表
+# 无法表达「厂商专有指令」的边界。需要更快就针对具体机型另开构建目标。
+[target.'cfg(all(target_arch = "x86_64", not(debug_assertions)))']
+rustflags = [
+    "-C", "target-cpu=x86-64-v2"
+]
+
+[target.'cfg(all(target_arch = "aarch64", not(debug_assertions)))']
+rustflags = [
+    "-C", "target-feature=+neon,+fp-armv8,+crypto,+aes,+sha2,+crc,+lse,+rdm,+rcpc,+dotprod"
+]
+
+[target.'cfg(all(target_arch = "aarch64", target_os = "macos", not(debug_assertions)))']
+rustflags = [
+    "-C", "target-feature=+neon,+fp-armv8,+crypto,+aes,+sha2,+crc,+lse,+rdm,+rcpc,+dotprod,+fp16,+i8mm"
+]
+
+# ======================================
+# Package Optimizations
+# ======================================
+[profile.release.package."*"]
+opt-level = 3
+incremental = false
+
+# ======================================
+# Documentation
+# ======================================
+[doc]
+browser = "firefox"
+opts = ["--enable-index-page", "--enable-search", "--document-private-items"]

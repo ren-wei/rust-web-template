@@ -1,0 +1,7 @@
+packages:
+  - web
+  - admin
+  - api-doc
+
+onlyBuiltDependencies:
+  - vue-demi

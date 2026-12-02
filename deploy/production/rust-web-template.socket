@@ -1,0 +1,26 @@
+# rust-web-template **生产环境**的 systemd socket 单元
+#
+# 测试环境对应单元在 deploy/test/rust-web-template-test.socket（监听 10002）。
+#
+# 安装：
+#   sudo install -m 644 deploy/production/rust-web-template.socket /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now rust-web-template.socket
+#
+# 端口由 systemd 持有，不随服务重启而关闭：重启窗口内的新连接在内核 backlog 中排队，
+# 客户端不会遇到 connection refused。
+[Unit]
+Description=rust-web-template server socket
+
+[Socket]
+# 必须与 application.yaml 的 server.port 一致；socket activation 下监听地址由本单元决定
+ListenStream=10001
+# 请求以小报文为主（URL 签名、元数据、任务实例的心跳帧），禁用 Nagle 降低延迟
+# 注意：/worker/v1/ws 是长连接，会长期占用一个 fd——实例数上限受本进程的 fd 限额约束
+# （应用侧不设连接池，按实例数估算即可）
+NoDelay=true
+# 重启瞬间的排队容量，避免窗口内连接被拒
+Backlog=2048
+
+[Install]
+WantedBy=sockets.target

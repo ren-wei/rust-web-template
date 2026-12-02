@@ -1,0 +1,18 @@
+{
+    // 需要 CodeLLDB 扩展（vadimcn.vscode-lldb）。
+    // 服务读 server/resources/application-dev.yaml（debug 构建，端口 9528），
+    // 启动前确保依赖与迁移已就绪：make run-server 或 make deps-up migrate-up sync-roles。
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "server (dev)",
+            "type": "lldb",
+            "request": "launch",
+            "cargo": {
+                "args": ["run", "--bin=rust-web-template-server"],
+                "filter": { "kind": "bin" }
+            },
+            "cwd": "${workspaceFolder}"
+        }
+    ]
+}

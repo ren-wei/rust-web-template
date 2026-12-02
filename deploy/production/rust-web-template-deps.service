@@ -1,0 +1,41 @@
+# rust-web-template **生产环境**依赖（PostgreSQL + PgBouncer + Redis）的 systemd 单元
+#
+# 应用本体由 rust-web-template.service 以 systemd 运行，依赖容器由本单元常驻，
+# 保证依赖先于应用就绪、且随机器开机自启。
+# 测试环境对应单元在 deploy/test/（独立的容器名/数据卷/网络/端口，可与本栈同机共存）。
+#
+# 安装：
+#   sudo install -m 644 deploy/production/rust-web-template-deps.service /etc/systemd/system/
+#   sudo install -m 644 compose.yaml /opt/rust-web-template/compose.yaml
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now rust-web-template-deps.service
+#
+# 应用单元已通过 Requires=/After= 依赖本单元，无需手工排序。
+[Unit]
+Description=rust-web-template dependencies (PostgreSQL + PgBouncer + Redis)
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# 常驻容器由 docker compose 的 restart 策略负责拉起，本单元只负责编排与就绪判定
+RemainAfterExit=yes
+WorkingDirectory=/opt/rust-web-template
+# --wait 会等 compose 里所有 healthcheck 通过后才返回：
+# 应用启动时 PgBouncer/Redis 一定已经可用，避免连接池初始化失败
+# 变量来源与应用共用 /etc/rust-web-template.env（里面的 APP__* 对 compose 无意义，
+# 但 POSTGRES_BIND_HOST 这类 compose 变量写这里即可，不用再维护第二份 .env）。
+# 该文件缺失时 compose 会直接报错，而它在首次部署第 3 步才创建，所以这里做存在性判断，
+# 让依赖单元在任何情况下都能起来（缺文件时用 compose.yaml 里的默认绑定 127.0.0.1）。
+# 单元文件里不能用 $VAR/$(...)：systemd 会自己做变量替换，写 $ 需转义成 $$。
+ExecStart=/bin/sh -c 'if [ -r /etc/rust-web-template.env ]; then exec /usr/bin/docker compose --env-file /etc/rust-web-template.env -f /opt/rust-web-template/compose.yaml up -d --wait --wait-timeout 180; fi; exec /usr/bin/docker compose -f /opt/rust-web-template/compose.yaml up -d --wait --wait-timeout 180'
+# 停止依赖（不加 -v，保留数据卷）；如需清空数据请手工执行 docker compose down -v
+ExecStop=/usr/bin/docker compose -f /opt/rust-web-template/compose.yaml down
+# 首次启动可能需要拉取镜像
+TimeoutStartSec=600
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

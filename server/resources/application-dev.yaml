@@ -1,0 +1,119 @@
+# **本机开发 / 集成测试**配置（debug 构建、`make run-server`、server/it 脚手架读这份）
+#
+# 与部署环境的对应关系：
+#   server/resources/application-dev.yaml  本机（debug）：依赖用 `make deps-up`（仓库根 compose.yaml），端口 9528
+#   server/resources/application-test.yaml 测试服务器：依赖用 compose-test.yaml，端口 10002
+#   server/resources/application.yaml      生产服务器：systemd + PgBouncer，端口 10001
+# 本机开发要连的是「生产同名栈」（5432/6379），所以这里的端口与测试服务器不同，两者不要互相复制。
+#
+# Root 角色数据库配置（root 是依赖容器实例的超级用户，见 compose.yaml 的 POSTGRES_USER）
+# 用于迁移脚本与 Casbin 策略表，直连 postgres，不经 PgBouncer
+root_database:
+    url: "postgres://root:root@example.com@localhost:5432/rust_web_template"
+    max_connections: 20
+    min_connections: 5
+    connect_timeout: 30
+    idle_timeout: 600
+
+# Admin 角色数据库配置
+# 用于后台管理系统，拥有业务全表读写权限
+# 应用本体（systemd / 本地二进制）与依赖容器同机，经宿主机 localhost 走 PgBouncer
+admin_database:
+    url: "postgres://admin:admin@example.com@localhost:5432/rust_web_template"
+    max_connections: 20
+    min_connections: 5
+    connect_timeout: 30
+    idle_timeout: 600
+
+# Customer 角色数据库配置
+# 用于普通用户业务操作，仅可操作自身数据
+customer_database:
+    url: "postgres://customer:customer@example.com@localhost:5432/rust_web_template"
+    max_connections: 100
+    min_connections: 10
+    connect_timeout: 30
+    idle_timeout: 600
+
+# Guest 角色数据库配置
+# 用于访客/匿名用户，仅可访问公开数据
+guest_database:
+    url: "postgres://guest:guest@example.com@localhost:5432/rust_web_template"
+    max_connections: 50
+    min_connections: 5
+    connect_timeout: 30
+    idle_timeout: 600
+
+server:
+    host: "0.0.0.0"
+    port: 9528
+site:
+    web_base_url: "http://localhost:5183"
+    admin_base_url: "http://localhost:5193"
+    # 本机与集成测试默认不发外部邮件（避免真实给测试邮箱发信）。
+    email_notifications_enabled: false
+    support_email: "support@example.com"
+# 前台用户注册策略
+registration:
+    # 允许注册的邮箱后缀白名单。值可写 example.com 或 @example.com，
+    # 匹配忽略大小写并允许子域；置空表示不限制。
+    email_suffix_whitelist:
+        - "example.com"
+        - "qq.com"
+        - "foxmail.com"
+        - "163.com"
+        - "126.com"
+        - "yeah.net"
+        - "139.com"
+        - "189.cn"
+        - "sina.com"
+        - "sohu.com"
+        - "aliyun.com"
+        - "gmail.com"
+        - "outlook.com"
+        - "outlook.cn"
+        - "hotmail.com"
+        - "live.com"
+        - "icloud.com"
+        - "me.com"
+        - "yahoo.com"
+jwt:
+    jwt_secret: "rust-web-template-dev-only"
+    issuer: "https://github.com/your-org/rust-web-template"
+    # 访问令牌有效期（秒）：86400 = 24 小时
+    expire: 86400
+    refresh_expire: 604800
+redis:
+    url: "redis://:123456@localhost:6379/2"
+s3:
+    # 本机开发复用测试账号（下面这对 AK 只对测试 Bucket 有权限）。
+    # 原先写的 `rust-web-template-cd-test`（成都）并不存在：派单时 CreateMultipartUpload
+    # 直接 404 NoSuchBucket，任务被回滚成 `pending`，表现就是「有空闲实例却一直排队中」。
+    region: "hangzhou"
+    access_key_id: "CHANGE_ME"
+    secret_access_key: "CHANGE_ME"
+    endpoint: "https://oss-cn-hangzhou.aliyuncs.com"
+    bucket: "CHANGE_ME"
+    # 本机下载复用测试 CDN（必填）：Bucket 与 application-test.yaml 相同，因此复用测试
+    # 加速域名与鉴权 key。上传分片仍直连 OSS（见 oss-upload 文档）。
+    cdn_endpoint: "https://resource-test.example.com"
+    cdn_auth:
+        auth_type: "a"
+        key: "CHANGE_ME"
+        url_expire_seconds: 60
+# 验证码配置
+verification:
+    # 验证码长度
+    code_length: 6
+    # 验证码有效期（秒）
+    expire_seconds: 300
+    # 发送频率限制（秒）
+    rate_limit_seconds: 60
+    # SMTP 配置（用于邮件验证码）
+    smtp_config:
+        host: smtp.exmail.qq.com
+        port: 465
+        # 阿里云SMTP用户名必须是发信地址（from_email）
+        username: support@example.com
+        password: "CHANGE_ME"
+        from_name: "Rust Web Template"
+        from_email: support@example.com

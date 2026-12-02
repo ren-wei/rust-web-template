@@ -1,0 +1,8 @@
+# 固定 Rust 工具链版本，保证各台打包机与服务器上的编译、格式化行为一致。
+# 升级此文件时请在同一提交内执行 `cargo fmt --all` 并跑一次 `cargo test`，
+# 否则 `make fmt` 会用另一套 rustfmt 输出（应用本体不做容器构建，部署走 systemd）。
+[toolchain]
+channel = "1.98.1"
+# minimal 只装 rustc/cargo/std；clippy 与 rust-src 供 cargo clippy、rust-analyzer 使用
+profile = "minimal"
+components = ["rustfmt", "clippy", "rust-src"]

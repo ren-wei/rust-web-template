@@ -1,0 +1,25 @@
+[package]
+name = "server-shared"
+authors.workspace = true
+publish.workspace = true
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+async-trait = { workspace = true }
+aws-sdk-s3 = { workspace = true }
+chrono = { workspace = true }
+md-5 = { workspace = true }
+server-global = { path = "../global" }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+tracing-error.workspace = true
+ulid = { workspace = true }
+mockall = { version = "0.14.0", optional = true }
+
+[features]
+default = []
+mock = ["dep:mockall"]
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt"] }

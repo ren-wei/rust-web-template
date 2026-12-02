@@ -1,0 +1,17 @@
+pub mod m20241023_102950_insert_sys_domain;
+pub mod m20241024_033005_insert_sys_user;
+pub mod m20241024_033933_insert_sys_user_role;
+pub mod m20241024_034305_insert_sys_role_menu;
+pub mod m20241024_034526_insert_sys_role;
+pub mod m20241024_034744_insert_sys_menu;
+pub mod m20241024_082926_insert_casbin_rule;
+pub mod m20260909_000001_sync_super_admin_endpoint_policies;
+pub mod m20260909_000002_sync_customer_route_super_admin_policies;
+pub mod m20260911_000010_resync_audit_serial_sequences;
+pub mod m20260911_000011_sync_audit_log_route_policies;
+pub mod m20260911_000012_sync_builtin_menu_names;
+pub mod m20260912_000003_sync_scheduled_task_route_policies;
+pub mod m20260912_000004_sync_dashboard_route_policies;
+pub mod m20260921_000003_sync_system_config_route_policies;
+pub mod m20261007_000001_sync_system_log_route_policies;
+pub mod m20261016_000001_drop_menu_write_route_policies;

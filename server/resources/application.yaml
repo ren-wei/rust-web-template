@@ -1,0 +1,142 @@
+# Root 角色数据库配置（root 是依赖容器实例的超级用户，见 compose.yaml 的 POSTGRES_USER）
+# 用于迁移脚本与 Casbin 策略表，直连 postgres，不经 PgBouncer
+root_database:
+    url: "postgres://root:root@example.com@localhost:5432/rust_web_template"
+    max_connections: 20
+    min_connections: 5
+    connect_timeout: 30
+    idle_timeout: 600
+
+# Admin 角色数据库配置
+# 用于后台管理系统，拥有业务全表读写权限
+# 应用本体（systemd / 本地二进制）与依赖容器同机，经宿主机 localhost 走 PgBouncer
+admin_database:
+    url: "postgres://admin:admin@example.com@localhost:6432/rust_web_template"
+    max_connections: 20
+    min_connections: 5
+    connect_timeout: 30
+    idle_timeout: 600
+
+# Customer 角色数据库配置
+# 用于普通用户业务操作，仅可操作自身数据
+customer_database:
+    url: "postgres://customer:customer@example.com@localhost:6432/rust_web_template"
+    max_connections: 100
+    min_connections: 10
+    connect_timeout: 30
+    idle_timeout: 600
+
+# Guest 角色数据库配置
+# 用于访客/匿名用户，仅可访问公开数据
+guest_database:
+    url: "postgres://guest:guest@example.com@localhost:6432/rust_web_template"
+    max_connections: 50
+    min_connections: 5
+    connect_timeout: 30
+    idle_timeout: 600
+
+server:
+    host: "0.0.0.0"
+    port: 10001
+# 独立 API 域名允许的页面来源（浏览器跨域请求）
+cors:
+    allowed_origins:
+        - "https://www.example.com"
+        - "https://admin.example.com"
+    max_age_seconds: 600
+# 站点与事务性邮件
+#
+# 主域地址用于邮件里的「查看文件 / 查看任务」等绝对链接；不能拿服务端域名拼，
+# 生产、测试与本机开发是三套不同站点。
+site:
+    web_base_url: "https://www.example.com"
+    admin_base_url: "https://admin.example.com"
+    # 业务结果通知邮件总开关。关掉只影响事务性邮件，不影响验证码邮件。
+    email_notifications_enabled: true
+    support_email: "support@example.com"
+# 前台用户注册策略
+registration:
+    # 允许注册的邮箱后缀白名单。值可写 example.com 或 @example.com，
+    # 匹配忽略大小写并允许子域；置空表示不限制。
+    email_suffix_whitelist:
+        - "example.com"
+        - "qq.com"
+        - "foxmail.com"
+        - "163.com"
+        - "126.com"
+        - "yeah.net"
+        - "139.com"
+        - "189.cn"
+        - "sina.com"
+        - "sohu.com"
+        - "aliyun.com"
+        - "gmail.com"
+        - "outlook.com"
+        - "outlook.cn"
+        - "hotmail.com"
+        - "live.com"
+        - "icloud.com"
+        - "me.com"
+        - "yahoo.com"
+jwt:
+    # 生产密钥必须替换（CHANGE_ME），并只放在 /etc/rust-web-template.env 里：
+    # APP__JWT__JWT_SECRET=...（见 deploy/production/rust-web-template.service 的 EnvironmentFile）
+    jwt_secret: "CHANGE_ME"
+    issuer: "https://github.com/your-org/rust-web-template"
+    # 访问令牌有效期（秒）：86400 = 24 小时
+    expire: 86400
+    refresh_expire: 604800
+redis:
+    url: "redis://:123456@localhost:6379/10"
+s3:
+    region: "hangzhou"
+    access_key_id: "CHANGE_ME"
+    secret_access_key: "CHANGE_ME"
+    endpoint: "https://oss-cn-hangzhou.aliyuncs.com"
+    bucket: "CHANGE_ME"
+    # 下载加速域名（必填）：真实文件默认走 CDN；北京时间 00:00-07:00 时走 OSS 直下（预留 1 小时下载时长）。
+    # CDN 回源 Host 必须是 bucket 的 OSS 域名 rust-web-template-hz.oss-cn-hangzhou.aliyuncs.com，
+    # 回源鉴权由 CDN 服务角色完成，后端不再签发 OSS 预签名下载 URL。
+    cdn_endpoint: "https://resource.example.com"
+
+    # CDN URL 鉴权（必填）：下载 URL 由 CDN 校验 auth_key，不再带 OSS 签名，
+    # 因此能用上 CDN 缓存（鉴权参数不参与缓存键）。auth_type 与 key 必须与 CDN 控制台
+    # 「访问控制 → URL 鉴权」里选的一致，且控制台的「鉴权URL有效时长」要与
+    # s3.cdn_auth.url_expire_seconds 一致。
+    # 缺失或无效会导致启动失败；闲时直下是显式路由，不依赖 CDN 配置回退。
+    cdn_auth:
+        auth_type: "a"
+        key: "CHANGE_ME"
+        url_expire_seconds: 60
+# 验证码配置
+verification:
+    # 验证码长度
+    code_length: 6
+    # 验证码有效期（秒）
+    expire_seconds: 300
+    # 发送频率限制（秒）
+    rate_limit_seconds: 60
+    # SMTP 配置（用于邮件验证码）
+    smtp_config:
+        host: smtp.exmail.qq.com
+        port: 465
+        # 阿里云SMTP用户名必须是发信地址（from_email）
+        username: support@example.com
+        password: "CHANGE_ME"
+        from_name: "Rust Web Template"
+        from_email: support@example.com
+# 系统日志（后台「审计 - 系统日志」页读取 journalctl）
+#
+# units 是白名单：既是唯一允许查询的单元集合，也决定前端下拉的选项，第一个为默认单元。
+# 服务进程需要读 journal 的权限，见 deploy/production/rust-web-template.service 的 SupplementaryGroups。
+system_log:
+    units:
+        - rust-web-template
+        - rust-web-template-deps
+    # 单次查询默认 / 最大返回行数
+    default_lines: 200
+    max_lines: 1000
+    # 单条日志正文最大字节数，超出截断
+    max_message_bytes: 4096
+    # 单次查询超时（秒）
+    timeout_seconds: 15

@@ -1,0 +1,67 @@
+root_database:
+    url: "postgres://root:password@localhost/root_db"
+    max_connections: 10
+    min_connections: 1
+    connect_timeout: 30
+    idle_timeout: 600
+admin_database:
+    url: "postgres://admin:password@localhost/admin_db"
+    max_connections: 10
+    min_connections: 1
+    connect_timeout: 30
+    idle_timeout: 600
+customer_database:
+    url: "postgres://customer:password@localhost/customer_db"
+    max_connections: 10
+    min_connections: 1
+    connect_timeout: 30
+    idle_timeout: 600
+guest_database:
+    url: "postgres://guest:password@localhost/guest_db"
+    max_connections: 10
+    min_connections: 1
+    connect_timeout: 30
+    idle_timeout: 600
+server:
+    host: "127.0.0.1"
+    port: 10001
+jwt:
+    jwt_secret: "rust-web-template"
+    issuer: "https://github.com/your-org/rust-web-template"
+    expire: 7200
+    refresh_expire: 604800
+
+s3:
+    region: "cn-hangzhou"
+    access_key_id: "example-access-key"
+    secret_access_key: "example-secret-key"
+    endpoint: "https://oss-cn-hangzhou.aliyuncs.com"
+    bucket: "example-bucket"
+    # 下载加速域名（必填）：下载默认走 CDN；北京时间 00:00-07:00 时走 OSS 直下
+    cdn_endpoint: "https://resource.example.com"
+    # CDN URL 鉴权（必填）：CDN 链路由 CDN 校验下载 URL，不再带 OSS 签名
+    cdn_auth:
+        auth_type: "a"   # a/b/c/f，与 CDN 控制台选的类型一致
+        key: "your-cdn-auth-key"
+        url_expire_seconds: 60   # 与 CDN 控制台的「鉴权URL有效时长」一致
+
+# 站点配置（可选）：站外链接与事务性邮件通知的口径
+site:
+    web_base_url: "https://www.example.com"
+    admin_base_url: "https://admin.example.com"
+    email_notifications_enabled: false
+    support_email: "support@example.com"
+
+# 验证码配置（可选，不配置则全部使用默认值）
+verification:
+    code_length: 6              # 验证码长度
+    expire_seconds: 300         # 有效期 5 分钟
+    rate_limit_seconds: 60      # 同一目标发送频率限制
+    # 配了 smtp_config 才启用邮件验证码；sms_config 同理，两个通道都可选
+    smtp_config:
+        host: "smtp.exmail.qq.com"
+        port: 465
+        username: "support@example.com"
+        password: "CHANGE_ME"
+        from_name: "Rust Web Template"
+        from_email: "support@example.com"

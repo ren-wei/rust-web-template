@@ -1,0 +1,21 @@
+[package]
+name = "server-middleware"
+authors.workspace = true
+publish.workspace = true
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+server-core = { path = "../core" }
+server-constant = { path = "../constant" }
+server-global = { path = "../global" }
+server-model = { path = "../model" }
+axum-casbin = { path = "../../axum-casbin" }
+
+axum = { workspace = true }
+headers = { workspace = true }
+sea-orm = { workspace = true }
+redis = { workspace = true }
+tracing = { workspace = true, features = ["log"] }
+
+[dev-dependencies]

@@ -1,0 +1,39 @@
+[package]
+name = "migration"
+version.workspace = true
+edition = "2024"
+publish = false
+
+[[bin]]
+name = "migration"
+path = "src/main.rs"
+
+[[bin]]
+name = "sea-orm-cli"
+path = "src/bin/sea-orm-cli.rs"
+
+[[bin]]
+name = "sync-roles"
+path = "src/bin/sync_roles.rs"
+
+[lib]
+name = "migration"
+path = "src/lib.rs"
+
+[dependencies]
+async-std = { version = "1", features = ["attributes", "tokio1"] }
+# 直连执行 roles.sql 的 bin 跑在 tokio 上（sea-orm 走 runtime-tokio-rustls）
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+sea-orm-adapter = { path = "../sea-orm-adapter" }
+# sea-orm-cli 作为直接依赖，使 make generate-entity 使用工作区锁定的版本运行
+sea-orm-cli = { version = "1.1.20", default-features = false, features = ["codegen", "sqlx-postgres", "runtime-tokio-rustls"] }
+
+[dependencies.sea-orm-migration]
+version = "1.0.0"
+features = [
+    # Enable at least one `ASYNC_RUNTIME` and `DATABASE_DRIVER` feature if you want to run migration via CLI.
+    # View the list of supported features at https://www.sea-ql.org/SeaORM/docs/install-and-config/database-and-async-runtime.
+    # e.g.
+    "runtime-tokio-rustls",  # `ASYNC_RUNTIME` feature
+    "sqlx-postgres",         # `DATABASE_DRIVER` feature
+]

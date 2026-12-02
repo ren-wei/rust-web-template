@@ -1,0 +1,57 @@
+[package]
+name = "server-service"
+authors.workspace = true
+publish.workspace = true
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+server-config = { path = "../config" }
+server-constant = { path = "../constant" }
+server-core = { path = "../core" }
+server-global = { path = "../global" }
+server-model = { path = "../model" }
+server-utils = { path = "../utils" }
+
+axum-casbin = { path = "../../axum-casbin" }
+async-trait = { workspace = true }
+tokio = { workspace = true, features = ["sync", "rt", "time", "process"] }
+sea-orm = { workspace = true }
+thiserror = { workspace = true }
+ulid = { workspace = true }
+chrono = { workspace = true }
+tracing = { workspace = true, features = ["log"] }
+redis = { workspace = true }
+mongodb = { workspace = true }
+rand = { workspace = true }
+reqwest = { workspace = true, features = ["json"] }
+serde_json = { workspace = true }
+serde = { workspace = true }
+validator = { workspace = true, features = ["derive"] }
+utoipa = { workspace = true }
+rsa = { version = "0.9", features = ["sha2"] }
+form_urlencoded = { workspace = true }
+
+# 邮件发送
+lettre = { version = "0.11", features = ["tokio1", "tokio1-native-tls"] }
+
+# 阿里云短信签名
+hmac = "0.12"
+sha1 = "0.10"
+base64 = "0.22"
+urlencoding = "2.1"
+ring = { workspace = true }
+hex = { workspace = true }
+
+# 对象存储基础设施（阿里云OSS兼容S3 API，位于 server-shared 的 oss 模块）
+server-shared = { path = "../shared" }
+tracing-error.workspace = true
+
+[dev-dependencies]
+mockall = "0.14.0"
+server-shared = { path = "../shared", features = ["mock"] }
+
+# musl 是全静态目标：OpenSSL 得随包编译（vendored），否则链接不到目标机上不存在的 libssl。
+# 其他平台不受影响（Linux 用系统 libssl、macOS 走 Security.framework）。
+[target.'cfg(target_env = "musl")'.dependencies]
+native-tls = { version = "0.2", features = ["vendored"] }

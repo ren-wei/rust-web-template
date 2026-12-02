@@ -1,0 +1,58 @@
+# rust-web-template **生产环境**的 systemd 服务单元
+#
+# 测试环境对应单元在 deploy/test/（所有名字带 -test，可与本单元同机共存）。
+#
+# 安装：
+#   sudo install -m 644 deploy/production/rust-web-template-deps.service deploy/production/rust-web-template.socket \
+#     deploy/production/rust-web-template.service /etc/systemd/system/
+#   sudo install -m 644 compose.yaml /opt/rust-web-template/compose.yaml
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now rust-web-template-deps.service
+#   sudo systemctl enable --now rust-web-template.socket
+#   sudo systemctl start rust-web-template.service
+[Unit]
+Description=rust-web-template server
+Documentation=https://github.com/your-org/rust-web-template
+# 环境依赖（PostgreSQL/PgBouncer/Redis）跑在 Docker 里，由 deps 单元保证先就绪
+Requires=rust-web-template.socket rust-web-template-deps.service
+After=network-online.target rust-web-template.socket rust-web-template-deps.service
+Wants=network-online.target
+
+[Service]
+# 应用未实现 sd_notify，必须用 exec；写成 notify 会一直等不到 READY=1，
+# 直到 TimeoutStartSec 超时后被 systemd 判为启动失败
+Type=exec
+User=rust-web-template
+Group=rust-web-template
+# 二进制与 resources/ 的相对位置必须保持：
+#   /opt/rust-web-template/rust-web-template-server
+#   /opt/rust-web-template/server/resources/{application.yaml,ip2region.xdb,rbac_model.conf,email_templates/}
+# 注意：resources 目录名是代码里写死的 `server/resources` 前缀（如 main.rs、email_service.rs），
+# 不要改这个目录名。
+WorkingDirectory=/opt/rust-web-template
+ExecStart=/opt/rust-web-template/rust-web-template-server
+# 配置覆盖（可选）：APP__* 环境变量写在这里，避免改动随代码发布的 application.yaml；
+# 文件不存在也不影响启动，嵌套键必须用双下划线，如 APP__CUSTOMER_DATABASE__URL
+EnvironmentFile=-/etc/rust-web-template.env
+# 定时任务按 +08:00 解释 cron（内置任务见 server/scheduler/src/jobs/）
+Environment=TZ=Asia/Shanghai
+# 崩溃自动拉起；发布仍然用 systemctl restart，以便控制新旧版本切换时机
+Restart=always
+RestartSec=2
+# 收到 SIGTERM 后停止 accept、排在途请求处理完再退出（正常在毫秒级，
+# 留 30s 覆盖 OSS 端合并分片、移动大对象这类耗时请求）
+TimeoutStopSec=30
+# 同时开放 4 个数据库连接池与 Redis/Mongo 连接池，放宽 fd 上限
+LimitNOFILE=65536
+# 降低被 OOM killer 优先选中的概率
+OOMScoreAdjust=-500
+# 后台「系统日志」页要读 journal：systemd 以 root 降权时会设置补充组，
+# 所以只需在单元里声明该组，不必把 rust-web-template 加进 /etc/group
+SupplementaryGroups=systemd-journal
+NoNewPrivileges=true
+PrivateTmp=true
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

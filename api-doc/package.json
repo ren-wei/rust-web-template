@@ -1,0 +1,27 @@
+{
+    "name": "api-doc",
+    "version": "0.1.0",
+    "description": "Rust + Vue 全栈业务模板：开箱即用的账号体系、RBAC 权限、系统配置与审计日志。",
+    "type": "module",
+    "main": "./src/index.ts",
+    "exports": {
+        ".": "./src/index.ts"
+    },
+    "engines": {
+        "node": ">=22.18.0"
+    },
+    "scripts": {
+        "generate": "node scripts/generate.ts",
+        "test": "echo \"Error: no test specified\" && exit 1"
+    },
+    "keywords": [],
+    "author": "your-org <dev@example.com>",
+    "license": "ISC",
+    "packageManager": "pnpm@10.19.0",
+    "dependencies": {
+        "axios": "^1.15.2"
+    },
+    "devDependencies": {
+        "typescript": "^6.0.3"
+    }
+}

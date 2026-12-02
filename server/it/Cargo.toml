@@ -1,0 +1,41 @@
+[package]
+name = "server-it"
+description = "集成测试脚手架（L2 仓储/DB、L3 HTTP）：进程内装配真实 Router + 独立测试库"
+authors.workspace = true
+publish.workspace = true
+version.workspace = true
+edition.workspace = true
+
+[lib]
+name = "server_it"
+path = "src/lib.rs"
+
+[dependencies]
+# 被测对象：初始化序列 + 真实路由 + 共享能力
+server-initialize = { path = "../initialize" }
+server-service = { path = "../service" }
+server-shared = { path = "../shared", features = ["mock"] }
+server-global = { path = "../global" }
+server-core = { path = "../core" }
+server-config = { path = "../config" }
+server-constant = { path = "../constant" }
+
+# 模板库需要跑一遍真实迁移
+migration = { path = "../../migration" }
+
+axum = { workspace = true, features = ["http1", "json"] }
+async-trait = { workspace = true }
+tokio = { workspace = true, features = ["macros", "rt-multi-thread", "sync", "time", "net"] }
+tower = { workspace = true, features = ["util"] }
+http = { workspace = true }
+http-body-util = { workspace = true }
+sea-orm = { workspace = true }
+redis = { workspace = true, features = ["tokio-comp", "connection-manager"] }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+serde_yaml = { workspace = true }
+chrono = { workspace = true, features = ["clock"] }
+form_urlencoded = { workspace = true }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"

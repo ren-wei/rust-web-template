@@ -1,0 +1,180 @@
+import js from '@eslint/js';
+import tsParser from '@typescript-eslint/parser';
+import tsPlugin from '@typescript-eslint/eslint-plugin';
+import vueParser from 'vue-eslint-parser';
+import vuePlugin from 'eslint-plugin-vue';
+import globals from 'globals';
+
+const rules = {
+    '@typescript-eslint/naming-convention': [
+        'error',
+        {
+            selector: 'default',
+            format: ['camelCase', 'PascalCase'],
+        },
+        {
+            selector: ['typeLike'],
+            format: ['PascalCase'],
+        },
+        {
+            selector: 'enumMember',
+            format: ['UPPER_CASE'],
+        },
+        {
+            selector: 'property',
+            format: null,
+        },
+        {
+            selector: 'variable',
+            modifiers: ['const'],
+            format: ['camelCase', 'PascalCase', 'UPPER_CASE'],
+        },
+    ],
+    'no-console': 1,
+    'no-debugger': 1,
+    'indent': [2, 4, { SwitchCase: 1 }],
+    'accessor-pairs': 2,
+    'arrow-spacing': 2,
+    'block-spacing': 2,
+    'brace-style': 2,
+    'camelcase': 2,
+    'space-before-function-paren': [2, 'never'],
+    'comma-dangle': [2, 'always-multiline'],
+    'comma-spacing': 2,
+    'comma-style': 2,
+    'no-new-object': 2,
+    'curly': [2, 'multi-line'],
+    'dot-location': [2, 'property'],
+    'eol-last': 2,
+    'no-multiple-empty-lines': [2, { max: 1, maxEOF: 0, maxBOF: 0 }],
+    'eqeqeq': 2,
+    'generator-star-spacing': [2, 'after'],
+    'handle-callback-err': [2, '^(err|error)$'],
+    'key-spacing': 2,
+    'keyword-spacing': 2,
+    'new-cap': 2,
+    'new-parens': 2,
+    'no-array-constructor': 2,
+    'no-caller': 2,
+    'no-eval': 2,
+    'no-extend-native': 2,
+    'no-extra-bind': 2,
+    'no-floating-decimal': 2,
+    'no-implied-eval': 2,
+    'no-iterator': 2,
+    'no-label-var': 2,
+    'no-labels': 2,
+    'no-lone-blocks': 2,
+    'no-multi-spaces': 2,
+    'no-multi-str': 2,
+    'no-new-wrappers': 2,
+    'no-octal-escape': 2,
+    'no-new-require': 2,
+    'no-proto': 2,
+    'no-return-assign': 2,
+    'no-self-compare': 2,
+    'no-sequences': 2,
+    'func-call-spacing': 'off',
+    'no-throw-literal': 2,
+    'no-trailing-spaces': 2,
+    'no-undef-init': 2,
+    'no-unmodified-loop-condition': 2,
+    'no-unneeded-ternary': [2, { defaultAssignment: false }],
+    'no-useless-call': 2,
+    'no-useless-computed-key': 2,
+    'no-useless-constructor': 2,
+    'no-whitespace-before-property': 2,
+    'one-var': [2, 'never'],
+    'operator-linebreak': [2, 'before'],
+    'padded-blocks': [2, 'never'],
+    'quotes': [2, 'double', { avoidEscape: true }],
+    'semi': 2,
+    'semi-spacing': 2,
+    'space-before-blocks': 2,
+    'space-in-parens': 2,
+    'space-infix-ops': 2,
+    'space-unary-ops': 2,
+    'spaced-comment': [
+        2,
+        'always',
+        {
+            markers: [
+                'global',
+                'globals',
+                'eslint',
+                'eslint-disable',
+                '*package',
+                '!',
+                ',',
+            ],
+        },
+    ],
+    'template-curly-spacing': 2,
+    'wrap-iife': [2, 'any'],
+    'yield-star-spacing': 2,
+    'yoda': 2,
+    'prefer-const': 2,
+    'object-curly-spacing': [2, 'always', { objectsInObjects: false }],
+    'array-bracket-spacing': 2,
+    'strict': 2,
+};
+
+export default [
+    js.configs.recommended,
+    {
+        files: ['**/*.ts', '**/*.tsx', '**/*.js', '**/*.jsx'],
+        languageOptions: {
+            parser: tsParser,
+            parserOptions: {
+                ecmaVersion: 'latest',
+                sourceType: 'module',
+            },
+            globals: {
+                ...globals.browser,
+                ...globals.node,
+                ...globals.es2021,
+                // vite define 注入的构建期常量
+                __APP_VERSION__: 'readonly',
+                __APP_COMMIT__: 'readonly',
+                __APP_BUILD_TIME__: 'readonly',
+            },
+        },
+        plugins: {
+            '@typescript-eslint': tsPlugin,
+        },
+        rules,
+    },
+    {
+        files: ['**/*.vue'],
+        languageOptions: {
+            parser: vueParser,
+            parserOptions: {
+                parser: tsParser,
+                ecmaVersion: 'latest',
+                sourceType: 'module',
+                extraFileExtensions: ['.vue'],
+            },
+            globals: {
+                ...globals.browser,
+                ...globals.node,
+                ...globals.es2021,
+                // vite define 注入的构建期常量
+                __APP_VERSION__: 'readonly',
+                __APP_COMMIT__: 'readonly',
+                __APP_BUILD_TIME__: 'readonly',
+            },
+        },
+        plugins: {
+            '@typescript-eslint': tsPlugin,
+            'vue': vuePlugin,
+        },
+        rules: {
+            ...tsPlugin.configs.recommended.rules,
+            ...rules,
+            'vue/html-indent': [2, 4],
+        },
+    },
+    {
+        ignores: ['out', 'dist', '**/*.d.ts'],
+    },
+];

@@ -1,0 +1,61 @@
+# rust-web-template **测试环境**的 systemd 服务单元
+#
+# 与生产单元（deploy/production/rust-web-template.service）的唯一区别是**所有名字都带 -test**：
+# 单元名、应用目录、环境文件、监听端口。这样测试环境与生产环境装在同一台机器上也不会互相覆盖
+# （两者可以同时运行、各自迁移、各自重启）。
+#
+# 安装：
+#   sudo install -m 644 deploy/test/rust-web-template-test.service deploy/test/rust-web-template-test.socket \
+#     deploy/test/rust-web-template-test-deps.service /etc/systemd/system/
+#   sudo install -m 644 compose-test.yaml /opt/rust-web-template-test/compose.yaml
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now rust-web-template-test-deps.service
+#   sudo systemctl enable --now rust-web-template-test.socket
+#   sudo systemctl start rust-web-template-test.service
+[Unit]
+Description=rust-web-template server (test)
+Documentation=https://github.com/your-org/rust-web-template
+# 环境依赖（PostgreSQL/PgBouncer/Redis）跑在 Docker 里，由 deps 单元保证先就绪
+Requires=rust-web-template-test.socket rust-web-template-test-deps.service
+After=network-online.target rust-web-template-test.socket rust-web-template-test-deps.service
+Wants=network-online.target
+
+[Service]
+# 应用未实现 sd_notify，必须用 exec；写成 notify 会一直等不到 READY=1，
+# 直到 TimeoutStartSec 超时后被 systemd 判为启动失败
+Type=exec
+# 与生产共用一个系统账户即可：两个环境的目录、单元、端口都已隔开
+User=rust-web-template
+Group=rust-web-template
+# 二进制与 resources/ 的相对位置必须保持（目录名 server/resources 是代码里写死的）：
+#   /opt/rust-web-template-test/rust-web-template-server
+#   /opt/rust-web-template-test/server/resources/{application.yaml,ip2region.xdb,rbac_model.conf,templates/}
+# 注意：release 二进制固定读 application.yaml，测试环境靠部署脚本把 application-test.yaml
+# 落位成这个名字（见 scripts/deploy-backend-test.sh，落位脚本以 deploy-release-test.sh 之名执行），
+# 应用侧不需要任何环境变量。
+WorkingDirectory=/opt/rust-web-template-test
+ExecStart=/opt/rust-web-template-test/rust-web-template-server
+# 可选的配置覆盖（APP__*）；测试环境只放确实需要按机器改的项，配置本体走 application.yaml
+EnvironmentFile=-/etc/rust-web-template-test.env
+# 定时任务按 +08:00 解释 cron（内置任务见 server/scheduler/src/jobs/）
+Environment=TZ=Asia/Shanghai
+# 崩溃自动拉起；发布仍然用 systemctl restart，以便控制新旧版本切换时机
+Restart=always
+RestartSec=2
+# 收到 SIGTERM 后停止 accept、排在途请求处理完再退出（正常在毫秒级，
+# 留 30s 覆盖 OSS 端合并分片、移动大对象这类耗时请求）
+TimeoutStopSec=30
+# 同时开放 4 个数据库连接池与 Redis/Mongo 连接池，放宽 fd 上限
+LimitNOFILE=65536
+# 降低被 OOM killer 优先选中的概率
+OOMScoreAdjust=-500
+# 后台「系统日志」页要读 journal：systemd 以 root 降权时会设置补充组，
+# 所以只需在单元里声明该组，不必把 rust-web-template 加进 /etc/group
+SupplementaryGroups=systemd-journal
+NoNewPrivileges=true
+PrivateTmp=true
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

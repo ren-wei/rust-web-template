@@ -1,0 +1,6 @@
+{
+    "name": "rust-web-template",
+    "private": true,
+    "description": "Rust + Vue 全栈业务模板：开箱即用的账号体系、RBAC 权限、系统配置与审计日志。",
+    "packageManager": "pnpm@10.19.0"
+}

@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /profile
+Disallow: /auth
+Disallow: /404
+
+Sitemap: https://www.example.com/sitemap.xml

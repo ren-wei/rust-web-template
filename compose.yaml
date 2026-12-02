@@ -1,0 +1,99 @@
+# 环境依赖编排：PostgreSQL + PgBouncer + Redis
+#
+# 应用本体不跑容器：开发用 `make run-server`，生产用 systemd
+# （deploy/production/rust-web-template.service），环境依赖统一由本文件常驻：
+#   make deps-up                          # 本地开发
+#   systemctl start rust-web-template-deps  # 生产（开机自启，见 deploy/production/rust-web-template-deps.service）
+# 测试环境用独立的 compose-test.yaml（容器名/卷/网络/端口都带 -test，可与本栈同机共存；
+# 落位成 /opt/rust-web-template-test/compose.yaml，与生产同名不同目录）
+#
+# 端口默认只绑定 127.0.0.1：宿主机上的应用通过 localhost 访问，依赖不对公网暴露。
+# 远程访问数据库请在客户端配置 SSH 隧道（见 docs/src/operations/deploy.md），不要将
+# PostgreSQL 绑定到 0.0.0.0；PgBouncer 与 Redis 同样只监听回环。
+services:
+    postgres:
+        image: postgres:17.4
+        container_name: rust-web-template-postgres
+        restart: always
+        environment:
+            TZ: Asia/Shanghai
+            POSTGRES_PASSWORD: root@example.com
+            POSTGRES_USER: root
+            POSTGRES_DB: rust_web_template
+        ports:
+            - "${POSTGRES_BIND_HOST:-127.0.0.1}:5432:5432"
+        volumes:
+            - rust-web-template-postgres_data:/var/lib/postgresql/data
+        networks:
+            - rust-web-template
+        healthcheck:
+            test:
+                [
+                    "CMD-SHELL",
+                    "pg_isready -U root -d rust_web_template",
+                ]
+            interval: 10s
+            timeout: 5s
+            retries: 5
+
+    pgbouncer:
+        # Bitnami 已下线原命名空间，同一镜像迁移到 bitnamilegacy
+        image: bitnamilegacy/pgbouncer:1.24.1
+        container_name: rust-web-template-pgbouncer
+        hostname: rust-web-template-pgbouncer
+        restart: always
+        depends_on:
+            postgres:
+                condition: service_healthy
+        environment:
+            - PGBOUNCER_DATABASE=*
+            - POSTGRESQL_USERNAME=root
+            - POSTGRESQL_PASSWORD=root@example.com
+            - POSTGRESQL_DATABASE=rust_web_template
+            - POSTGRESQL_HOST=postgres
+            - POSTGRESQL_PORT=5432
+            # 客户端认证：userlist.txt 里只有 root，其余角色用 auth_query 查
+            # roles.sql 中的 pgbouncer_auth() 取 SCRAM 校验串（SCRAM pass-through）
+            - PGBOUNCER_AUTH_TYPE=scram-sha-256
+            - PGBOUNCER_AUTH_USER=root
+            # $$1 是 compose 的转义写法，容器内实际收到 SELECT ... pgbouncer_auth($1)
+            - PGBOUNCER_AUTH_QUERY=SELECT usename, passwd FROM pgbouncer_auth($$1)
+            - TZ=Asia/Shanghai
+        ports:
+            - "127.0.0.1:6432:6432"
+        networks:
+            - rust-web-template
+        healthcheck:
+            # 镜像内没有 pg_isready，用 bash 的 /dev/tcp 探活监听端口
+            test: ["CMD-SHELL", "timeout 1 bash -c '</dev/tcp/127.0.0.1/6432'"]
+            interval: 10s
+            timeout: 5s
+            retries: 5
+
+    redis:
+        image: redis/redis-stack:7.4.0-v3
+        container_name: rust-web-template-redis
+        restart: always
+        environment:
+            TZ: Asia/Shanghai
+        command: redis-server --requirepass 123456
+        ports:
+            - "127.0.0.1:6379:6379"
+        volumes:
+            - rust-web-template-redis_data:/data
+        networks:
+            - rust-web-template
+        healthcheck:
+            test: ["CMD", "redis-cli", "-a", "123456", "ping"]
+            interval: 10s
+            timeout: 5s
+            retries: 5
+
+volumes:
+    rust-web-template-postgres_data:
+    rust-web-template-redis_data:
+
+networks:
+    rust-web-template:
+        # 可以指定网络名称，避免自动添加前缀
+        name: rust-web-template
