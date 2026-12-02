@@ -49,7 +49,7 @@ script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 source "$script_dir/lib/release-guard.sh"
 
 host=${TEST_SITE_HOST:-${DEPLOY_HOST:-}}
-web_root=${TEST_SITE_ROOT:-/var/www/www-test.example.com}
+web_root=${TEST_SITE_ROOT:-/var/www/test.example.com}
 staging=${TEST_SITE_STAGING:-/tmp/rust-web-template-web}
 site_url=${TEST_SITE_URL:-}
 skip_build=0
@@ -169,4 +169,4 @@ sudo rm -rf "$staging"
 echo "已发布到 $web_root"
 REMOTE
 
-ok "完成：https://www-test.example.com"
+ok "完成：https://test.example.com"

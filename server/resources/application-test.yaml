@@ -52,11 +52,11 @@ server:
 # 独立 API 域名允许的页面来源（浏览器跨域请求）
 cors:
     allowed_origins:
-        - "https://www-test.example.com"
+        - "https://test.example.com"
         - "https://admin-test.example.com"
     max_age_seconds: 600
 site:
-    web_base_url: "https://www-test.example.com"
+    web_base_url: "https://test.example.com"
     admin_base_url: "https://admin-test.example.com"
     # 测试环境同样投递事务性邮件，便于联调完整通知链路。
     email_notifications_enabled: true

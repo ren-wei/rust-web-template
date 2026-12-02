@@ -81,7 +81,7 @@ release_ssh_options
 
 # 生产脚本不往测试站点发：生产产物里的 API 域名指向生产域，发到测试站会让测试页面打生产接口
 case "$web_root" in
-    *www-test.example.com*)
+    *test.example.com*)
         fail "目标目录 $web_root 是测试站点，生产脚本拒绝发布。
 测试环境请用：SITE_HOST=<test host> bash scripts/deploy-web-test.sh" ;;
 esac
@@ -92,7 +92,7 @@ release_guard production || exit 1
 ok "发布 ${RELEASE_LABEL}（${RELEASE_SHORT}）"
 
 if [ "$skip_build" -eq 0 ]; then
-    # 必须是 production 模式：build:test 产物里的 API 域名指向 https://www-test.example.com
+    # 必须是 production 模式：build:test 产物里的 API 域名指向 https://test.example.com
     pnpm --filter web build
 fi
 

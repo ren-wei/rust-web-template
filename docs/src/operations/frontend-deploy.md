@@ -56,7 +56,7 @@ bash deploy.sh prod   # 后端 + 前台站 + 后台 → 生产环境
 旧版本带内容哈希的 assets 不删除，避免已打开的旧 `index.html` 懒加载未访问页面时请求不到旧 chunk；
 旧资源暂时不做清理，后续再按保留期处理。
 服务器地址取自环境变量（测试 `TEST_SITE_HOST`，生产 `SITE_HOST`），`--skip-build` 只发已有产物，
-`TEST_SITE_ROOT` / `SITE_ROOT` 或 `--root` 覆盖目标目录（默认测试 `/var/www/www-test.example.com`、
+`TEST_SITE_ROOT` / `SITE_ROOT` 或 `--root` 覆盖目标目录（默认测试 `/var/www/test.example.com`、
 `/var/www/admin-test.example.com`，生产 `/var/www/www.example.com`、
 `/var/www/admin.example.com`）。
 与后端一样，本机发布默认要求当前提交正好在某个 tag 上、且工作区干净（前端版本号由构建时从仓库根
@@ -67,7 +67,7 @@ bash deploy.sh prod   # 后端 + 前台站 + 后台 → 生产环境
 
 ```bash
 # 本机（仓库根目录）
-bash scripts/deploy-web-test.sh     # 前台站 → https://www-test.example.com
+bash scripts/deploy-web-test.sh     # 前台站 → https://test.example.com
 bash scripts/deploy-admin-test.sh   # 后台   → https://admin-test.example.com
 bash scripts/deploy-web.sh          # 前台站 → https://www.example.com（生产，地址取 SITE_HOST）
 bash scripts/deploy-admin.sh        # 后台   → https://admin.example.com（生产，地址取 SITE_HOST）

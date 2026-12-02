@@ -3,10 +3,12 @@
 # init.sh —— 把模板初始化为自己的项目，跑完自动删除自身，留下干净的新项目。
 #
 # 交互输入（直接回车取默认值，默认值即模板当前锚点）：
-#   1) 项目名称      kebab-case（如 demo-app），替换 rust-web-template / rust_web_template / Rust Web Template
+#   1) 项目名称      kebab-case（如 demo-app），替换 rust-web-template / rust_web_template / Rust Web
+#                    Template；回车默认取当前目录名（自动转小写、下划线转 -）
 #   2) 项目描述      替换 Cargo.toml、package.json、index.html 里的统一描述句
-#   3) 作者名称      替换 your-org（Cargo.toml authors、GitHub issuer、LICENSE 版权行）
-#   4) 作者邮箱      替换 dev@example.com（不受站点域名替换影响）
+#   3) 作者名称      替换 your-org（Cargo.toml authors、GitHub issuer、LICENSE 版权行）；
+#                    回车默认取 git config user.name
+#   4) 作者邮箱      替换 dev@example.com（不受站点域名替换影响）；回车默认取 git config user.email
 #   5) 主站域名      前台网站地址，如 https://www.example.com；主域取去掉 www. 后的域名，
 #                    后台 / API / OSS 资源 / 测试栈域名全部按模板约定自动从主域派生，结束时输出清单
 #   6) 后台初始密码  管理后台 root 账号的初始密码（可留空）；用 server-utils 的 gen-password
@@ -103,11 +105,24 @@ ask_secret() { # ask_secret <提示>；不回显，结果写全局 reply
     reply=$val
 }
 
+# 默认项目名 = 当前目录名规范化（转小写、下划线转 -、去非法字符与首尾 -）；不可用时回退模板占位
+default_name=$(basename "$PWD" | tr 'A-Z_' 'a-z-' | tr -cd 'a-z0-9-')
+default_name=${default_name##-}
+default_name=${default_name%%-}
+if ! [[ $default_name =~ ^[a-z][a-z0-9]*(-[a-z0-9]+)*$ ]] || [ "${#default_name}" -gt 40 ]; then
+    default_name=$ANCHOR_KEBAB
+fi
+# 作者/邮箱默认取 git 身份；缺失时回退模板占位
+git_name=$(git config --get user.name 2>/dev/null || true)
+git_mail=$(git config --get user.email 2>/dev/null || true)
+default_author=$(sanitize_text "${git_name:-$ANCHOR_AUTHOR}")
+default_email=${git_mail:-$ANCHOR_EMAIL}
+
 say "${c_bold}rust-web-template 初始化${c_reset} ${c_dim}（回车取默认值；--dry-run 可先预览）${c_reset}"
 
 name=""
 while :; do
-    ask "项目名称（小写字母开头，kebab-case，如 demo-app）" "$ANCHOR_KEBAB"
+    ask "项目名称（小写字母开头，kebab-case；回车取当前目录名）" "$default_name"
     name=$reply
     if [[ $name =~ ^[a-z][a-z0-9]*(-[a-z0-9]+)*$ ]] && [ "${#name}" -le 40 ]; then
         break
@@ -125,7 +140,7 @@ done
 
 author=""
 while :; do
-    ask "作者名称（GitHub org / LICENSE 版权行）" "$ANCHOR_AUTHOR"
+    ask "作者名称（GitHub org / LICENSE 版权行${git_name:+，回车取 git 身份}）" "$default_author"
     author=$(sanitize_text "$reply")
     [ -n "$author" ] || { warn "作者名称不能为空"; continue; }
     break
@@ -133,7 +148,7 @@ done
 
 email=""
 while :; do
-    ask "作者邮箱" "$ANCHOR_EMAIL"
+    ask "作者邮箱${git_mail:+（回车取 git 身份）}" "$default_email"
     email=$reply
     [[ $email =~ ^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$ ]] && break
     warn "邮箱格式不正确，例如 team@acme.dev"
@@ -332,7 +347,7 @@ printf '  %-20s %s\n' \
     "API"              "api.$base_domain" \
     "OSS 资源 CDN"     "resource.$base_domain" \
     "OSS 资源 CDN（测试）" "resource-test.$base_domain"
-printf '  %-20s %s\n' "测试栈" "www-test.$base_domain / admin-test.$base_domain / api-test.$base_domain"
+printf '  %-20s %s\n' "测试栈" "test.$base_domain / admin-test.$base_domain / api-test.$base_domain"
 say ""
 say "下一步："
 say "  1. pnpm install && make deps-up && make run-server   # 前端依赖、数据库与后端"

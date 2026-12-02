@@ -6,7 +6,7 @@
 
 | 角色 | 生产 | 测试 | 前端项目 |
 |------|------|------|----------|
-| 官网、公开页、登录与用户工作台 | `www.example.com` | `www-test.example.com` | `web/` |
+| 官网、公开页、登录与用户工作台 | `www.example.com` | `test.example.com` | `web/` |
 | 管理后台 | `admin.example.com` | `admin-test.example.com` | `admin/` |
 | API | `api.example.com` | `api-test.example.com` | 无 |
 | 文件直链（OSS 加速域名 / CDN） | `resource.example.com` | `resource-test.example.com` | 无 |
@@ -91,7 +91,7 @@ VITE_SLS_LOGSTORE=rust-web-template-web
 |------|------|------|
 | `VITE_API_PROXY_TARGET` | 只影响 dev server：`/admin`、`/app` 代理到哪个 API 域名 | development → 本机 `http://localhost:9528`；test / production → 对应 API 域名 |
 | `VITE_API_BASE_URL` | 构建产物直连的 API 基址 | development → 留空（走代理）；test / production → 对应 API 域名 |
-| `VITE_WEB_BASE_URL` | 「返回官网」指向的主域前台站 | development → `http://localhost:5183`；test → `https://www-test.example.com`；production → `https://www.example.com` |
+| `VITE_WEB_BASE_URL` | 「返回官网」指向的主域前台站 | development → `http://localhost:5183`；test → `https://test.example.com`；production → `https://www.example.com` |
 
 ## nginx 配置示例
 
@@ -117,7 +117,7 @@ sudo nginx -t && sudo systemctl reload nginx
 |------|------|
 | `www.example.com.conf` | 生产前台站 |
 | `admin.example.com.conf` | 生产后台 |
-| `www-test.example.com.conf` | 测试前台站 |
+| `test.example.com.conf` | 测试前台站 |
 | `admin-test.example.com.conf` | 测试后台 |
 
 ### 静态资源与 SPA 回退
@@ -230,7 +230,7 @@ server {
 
 > 发布脚本：`scripts/deploy-admin.sh`（默认写入 `/var/www/admin.example.com`）。
 
-### 测试前台站：www-test.example.com
+### 测试前台站：test.example.com
 
 相比生产多了三件事：Basic Auth 挡人、`X-Robots-Tag` 与 `robots.txt` 挡爬虫。
 
@@ -238,12 +238,12 @@ server {
 server {
     listen 443 ssl;
     http2 on;
-    server_name www-test.example.com;
+    server_name test.example.com;
 
     ssl_certificate     /etc/nginx/certs/www.example.com.crt;
     ssl_certificate_key /etc/nginx/certs/www.example.com.key;
 
-    root /var/www/www-test.example.com;
+    root /var/www/test.example.com;
     index index.html;
 
     auth_basic "rust-web-template test";
@@ -292,8 +292,8 @@ server {
     http2 on;
     server_name admin-test.example.com;
 
-    ssl_certificate     /etc/nginx/certs/www-test.example.com.crt;
-    ssl_certificate_key /etc/nginx/certs/www-test.example.com.key;
+    ssl_certificate     /etc/nginx/certs/test.example.com.crt;
+    ssl_certificate_key /etc/nginx/certs/test.example.com.key;
 
     root /var/www/admin-test.example.com;
     index index.html;
@@ -332,8 +332,8 @@ sudo htpasswd -c /etc/nginx/htpasswd/rust-web-template-admin-test admin
 ## 证书与备案
 
 - 通配符只匹配一级：站点域名全部收敛为主域下的单级子域（生产 `www` / `admin` / `api` / `resource`，
-  测试一律加 `-test` 后缀，如 `www-test`、`admin-test`），一张 `*.example.com` 泛域名证书即可覆盖，
-  用 DNS-01 方式签发（acme.sh 有阿里云 DNS 插件）即可自动续期。
+  测试主站用 `test`、其余测试加 `-test` 后缀，如 `admin-test`、`api-test`），一张 `*.example.com`
+  泛域名证书即可覆盖，用 DNS-01 方式签发（acme.sh 有阿里云 DNS 插件）即可自动续期。
 - 中国大陆服务器与 OSS 自定义域名都要求域名已备案；只用阿里云默认 OSS 域名做直链时，可省掉直链域名备案。
 - 换证书后记得 `nginx -t && systemctl reload nginx`。
 

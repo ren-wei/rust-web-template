@@ -58,7 +58,7 @@ pnpm --filter admin exec eslint src --ext .ts,.vue
 - `pnpm --filter admin build` 使用 `.env.production`
 
 `VITE_WEB_BASE_URL` 是「返回官网」指向的主域前台站（本地 `http://localhost:5183`、测试
-`https://www-test.example.com`、生产 `https://www.example.com`）。后台站点全站 `noindex, nofollow`，
+`https://test.example.com`、生产 `https://www.example.com`）。后台站点全站 `noindex, nofollow`，
 `public/robots.txt` 禁止抓取。
 
 ## 目录结构

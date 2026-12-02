@@ -81,7 +81,7 @@ release_ssh_options
 
 # 生产脚本不往测试站点发，走错脚本就把测试站点的内容覆盖成生产产物
 case "$web_root" in
-    *www-test.example.com*)
+    *test.example.com*)
         fail "目标目录 $web_root 是测试站点，生产脚本拒绝发布。
 测试环境请用：SITE_HOST=<test host> bash scripts/deploy-admin-test.sh" ;;
 esac

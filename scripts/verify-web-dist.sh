@@ -43,7 +43,7 @@ else
     must_have 'https://api.example.com' '生产 API 基址'
 
     must_not_have 'https://api-test.example.com' '测试 API 基址'
-    must_not_have 'https://www-test.example.com' '测试主域'
+    must_not_have 'https://test.example.com' '测试主域'
     must_not_have 'localhost:9528' '开发后端地址'
     must_not_have 'localhost:5183' '本地前端地址'
     must_not_have 'admin.example.com' '后台域名'

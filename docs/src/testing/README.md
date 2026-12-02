@@ -22,7 +22,7 @@ Network 里的接口返回），不查数据表；唯一需要命令行的场景
 3. **造不出来的场景如实记录**：需要真实等待或受环境限制跑不了的用例，记录「未执行 / 环境受限」
    与原因，不要用改库的方式绕过。
 
-**所有文档默认在测试环境执行**（前台站 `https://www-test.example.com`，
+**所有文档默认在测试环境执行**（前台站 `https://test.example.com`，
 后台 `https://admin-test.example.com`），不需要在本地启动任何服务；
 测试前的环境与账号准备见 [环境准备与账号](./00-环境准备与账号.md)。
 
@@ -30,7 +30,7 @@ Network 里的接口返回），不查数据表；唯一需要命令行的场景
 
 | 名词 | 含义 |
 |------|------|
-| 前台站 | 主域网页应用，地址 `https://www-test.example.com`，官网、登录注册与用户工作台都在这里 |
+| 前台站 | 主域网页应用，地址 `https://test.example.com`，官网、登录注册与用户工作台都在这里 |
 | 管理后台 | 独立后台，地址 `https://admin-test.example.com`，登录后进入 `/` 概览看板 |
 | 工作台 | 前台站登录后的一组页面：`/dashboard`、`/profile/*` |
 | 前台账号 | `tb_user` 里的注册用户，登录标识是邮箱或手机号，`username` 只是可编辑的显示名 |
@@ -66,7 +66,7 @@ Network 里的接口返回），不查数据表；唯一需要命令行的场景
 
 ```text
 浏览器
-  ├─ 前台站    https://www-test.example.com       ─┐ nginx：只提供静态页面
+  ├─ 前台站    https://test.example.com       ─┐ nginx：只提供静态页面
   └─ 管理后台  https://admin-test.example.com ─┘
 后端 API   https://api-test.example.com      ── nginx 把 /app、/admin 反代到 systemd 服务
   ├─ axum 应用（socket activation，重启不丢端口）

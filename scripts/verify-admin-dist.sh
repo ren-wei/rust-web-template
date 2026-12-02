@@ -34,19 +34,19 @@ must_not_have() {
 
 if [ "$mode" = "test" ]; then
     must_have 'https://api-test.example.com' '测试 API 基址'
-    must_have 'https://www-test.example.com' '测试主域'
+    must_have 'https://test.example.com' '测试主域'
 
     must_not_have 'https://api.example.com' '生产 API 基址'
     must_not_have 'https://www.example.com' '生产主域'
     must_not_have 'localhost:9528' '开发后端地址'
     must_not_have 'localhost:5193' '本地后台地址'
-    must_not_have 'www-test.example.com/home' '前台站公开页入口'
+    must_not_have 'test.example.com/home' '前台站公开页入口'
 else
     must_have 'https://api.example.com' '生产 API 基址'
     must_have 'https://www.example.com' '生产主域'
 
     must_not_have 'https://api-test.example.com' '测试 API 基址'
-    must_not_have 'https://www-test.example.com' '测试主域'
+    must_not_have 'https://test.example.com' '测试主域'
     must_not_have 'localhost:9528' '开发后端地址'
     must_not_have 'localhost:5193' '本地后台地址'
     must_not_have 'www.example.com/home' '前台站公开页入口'
